@@ -30,6 +30,14 @@ export const jenkinsGetPipelineScriptSchema = z
   })
   .strict();
 
+export const jenkinsUpdatePipelineScriptSchema = z
+  .object({
+    instanceId: z.string().min(1),
+    jobFullName: z.string().min(1),
+    script: z.string()
+  })
+  .strict();
+
 export const jenkinsListBuildsSchema = z
   .object({
     instanceId: z.string().min(1),
@@ -62,6 +70,7 @@ export type JenkinsListInstancesInput = z.infer<typeof jenkinsListInstancesSchem
 export type JenkinsListJobsInput = z.infer<typeof jenkinsListJobsSchema>;
 export type JenkinsGetJobInput = z.infer<typeof jenkinsGetJobSchema>;
 export type JenkinsGetPipelineScriptInput = z.infer<typeof jenkinsGetPipelineScriptSchema>;
+export type JenkinsUpdatePipelineScriptInput = z.infer<typeof jenkinsUpdatePipelineScriptSchema>;
 export type JenkinsListBuildsInput = z.infer<typeof jenkinsListBuildsSchema>;
 export type JenkinsGetBuildInput = z.infer<typeof jenkinsGetBuildSchema>;
 export type JenkinsGetBuildLogInput = z.infer<typeof jenkinsGetBuildLogSchema>;
@@ -117,6 +126,26 @@ export const JENKINS_GET_PIPELINE_SCRIPT_INPUT_SCHEMA: JsonSchemaObject = {
     }
   },
   required: ['instanceId', 'jobFullName'],
+  additionalProperties: false
+};
+
+export const JENKINS_UPDATE_PIPELINE_SCRIPT_INPUT_SCHEMA: JsonSchemaObject = {
+  type: 'object',
+  properties: {
+    instanceId: {
+      type: 'string',
+      description: 'Jenkins instance ID.'
+    },
+    jobFullName: {
+      type: 'string',
+      description: 'Full name/path of the controller-stored Pipeline job.'
+    },
+    script: {
+      type: 'string',
+      description: 'The new Jenkinsfile / pipeline script content to save.'
+    }
+  },
+  required: ['instanceId', 'jobFullName', 'script'],
   additionalProperties: false
 };
 
@@ -203,6 +232,7 @@ export const BRIDGE_SCHEMAS_BY_TOOL_NAME: Record<string, z.ZodTypeAny> = {
   jenkins_list_jobs: jenkinsListJobsSchema,
   jenkins_get_job: jenkinsGetJobSchema,
   jenkins_get_pipeline_script: jenkinsGetPipelineScriptSchema,
+  jenkins_update_pipeline_script: jenkinsUpdatePipelineScriptSchema,
   jenkins_list_builds: jenkinsListBuildsSchema,
   jenkins_get_build: jenkinsGetBuildSchema,
   jenkins_get_build_log: jenkinsGetBuildLogSchema

@@ -96,6 +96,7 @@ function createMockDeps(clientOverrides: Partial<JenkinsApiClientLike> = {}) {
       truncated: false,
       hasMore: false
     }),
+    updatePipelineScript: vi.fn().mockResolvedValue(undefined),
     ...clientOverrides
   };
 
@@ -218,6 +219,49 @@ describe('JenkinsAgentToolService', () => {
         scriptSource: 'stored'
       });
     }
+  });
+
+  it('jenkins_update_pipeline_script invokes client.updatePipelineScript when writable', async () => {
+    const { service, client } = createMockDeps();
+    const res = await service.invoke('jenkins_update_pipeline_script', {
+      instanceId: 'inst-allowed',
+      jobFullName: 'frontend',
+      script: 'pipeline { agent any; stages { stage("Test") { steps { echo "updated" } } } }'
+    });
+    expect(res.ok).toBe(true);
+    expect(client.updatePipelineScript).toHaveBeenCalledWith(
+      'frontend',
+      'pipeline { agent any; stages { stage("Test") { steps { echo "updated" } } } }'
+    );
+    if (res.ok) {
+      expect(res.result).toEqual({
+        updated: true,
+        jobFullName: 'frontend'
+      });
+    }
+  });
+
+  it('jenkins_update_pipeline_script fails when instance is readOnly', async () => {
+    const readOnlyInstance: JenkinsInstanceConfig = {
+      ...allowedInstance,
+      id: 'inst-readonly',
+      readOnly: true,
+      allowBackgroundAccess: true
+    };
+    const { service, client, configManager } = createMockDeps();
+    configManager.getInstance.mockResolvedValue(readOnlyInstance);
+
+    const res = await service.invoke('jenkins_update_pipeline_script', {
+      instanceId: 'inst-readonly',
+      jobFullName: 'frontend',
+      script: 'pipeline { agent any }'
+    });
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.code).toBe('UNAVAILABLE');
+      expect(res.message).toMatch(/read-only/i);
+    }
+    expect(client.updatePipelineScript).not.toHaveBeenCalled();
   });
 
   it('jenkins_list_builds invokes client.listBuilds with pagination options', async () => {

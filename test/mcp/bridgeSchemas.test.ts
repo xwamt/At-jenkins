@@ -111,7 +111,7 @@ describe('bridgeSchemas', () => {
     ).toBe(false);
   });
 
-  it('contains schema for all 7 catalog tools in BRIDGE_SCHEMAS_BY_TOOL_NAME', () => {
+  it('contains schema for all 8 catalog tools in BRIDGE_SCHEMAS_BY_TOOL_NAME', () => {
     expect(Object.keys(BRIDGE_SCHEMAS_BY_TOOL_NAME).sort()).toEqual([
       'jenkins_get_build',
       'jenkins_get_build_log',
@@ -119,7 +119,8 @@ describe('bridgeSchemas', () => {
       'jenkins_get_pipeline_script',
       'jenkins_list_builds',
       'jenkins_list_instances',
-      'jenkins_list_jobs'
+      'jenkins_list_jobs',
+      'jenkins_update_pipeline_script'
     ]);
   });
 

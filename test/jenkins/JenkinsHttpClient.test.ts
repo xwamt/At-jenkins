@@ -70,6 +70,24 @@ describe('JenkinsHttpClient basic requests', () => {
     expect(server.requests[0]?.headers['jenkins-crumb']).toBe('test-crumb-value');
   });
 
+  it('sends a User-Agent so AWS WAF NoUserAgent_HEADER does not block the request', async () => {
+    server = await startTestHttpServer((_request, response) => response.end('{}'));
+    const client = new JenkinsHttpClient({ baseUrl: server.origin, verifyTls: true });
+    await client.requestJson({ method: 'GET', path: '/api/json' });
+    expect(server.requests[0]?.headers['user-agent']).toBe('AT-Jenkins/1.0');
+  });
+
+  it('preserves caller-supplied User-Agent when present', async () => {
+    server = await startTestHttpServer((_request, response) => response.end('{}'));
+    const client = new JenkinsHttpClient({ baseUrl: server.origin, verifyTls: true });
+    await client.requestJson({
+      method: 'GET',
+      path: '/api/json',
+      headers: { 'User-Agent': 'Custom-Agent/2.0' }
+    });
+    expect(server.requests[0]?.headers['user-agent']).toBe('Custom-Agent/2.0');
+  });
+
   it('sends query parameters including strings, numbers and booleans', async () => {
     server = await startTestHttpServer((_request, response) => response.end('{}'));
     const client = new JenkinsHttpClient({ baseUrl: server.origin, verifyTls: true });

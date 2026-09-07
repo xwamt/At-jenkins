@@ -174,5 +174,12 @@
   "=== [{instance}] {job} #{build} Console Log ===": "=== [{instance}] {job} #{build} 控制台日志 ===",
   "=== Build finished with result: {result} ===": "=== 构建结束，结果：{result} ===",
   "=== Stopped following after repeated errors ===": "=== 因连续出错已停止跟踪 ===",
-  "Failed to fetch build log: {error}": "获取构建日志失败：{error}"
+  "Failed to fetch build log: {error}": "获取构建日志失败：{error}",
+  "Uploading pipeline script...": "正在上传流水线脚本...",
+  "Pipeline script synced to Jenkins": "流水线脚本已同步至 Jenkins",
+  "Pipeline script synced to Jenkins for \"{job}\".": "已成功将流水线脚本同步到 Jenkins：\"{job}\"。",
+  "Failed to sync pipeline script for \"{job}\": {message}": "同步流水线脚本到 Jenkins 失败 \"{job}\"：{message}",
+  "Pipeline script has unsynchronized changes: {job}": "流水线脚本存在未同步的修改：{job}",
+  "Keep Local Copy": "保留本地副本",
+  "Discard Local Copy": "放弃本地副本"
 }

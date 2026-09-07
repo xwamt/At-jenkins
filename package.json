@@ -327,7 +327,7 @@
     "package": "npm run compile && npx @vscode/vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
   },
   "dependencies": {
-    "@at-series/mcp-hub": "^0.3.2",
+    "@at-series/mcp-hub": "^0.3.4",
     "zod": "^4.4.3"
   },
   "devDependencies": {

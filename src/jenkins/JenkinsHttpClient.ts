@@ -60,6 +60,8 @@ const defaultHttpsAgent = new https.Agent({
   maxFreeSockets: 10
 });
 
+export const JENKINS_CLIENT_USER_AGENT = 'AT-Jenkins/1.0';
+
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 export class JenkinsHttpClient {
@@ -204,7 +206,10 @@ export class JenkinsHttpClient {
       const client: typeof http | typeof https = isHttps ? https : http;
       const agent = this.options.agent ?? (isHttps ? defaultHttpsAgent : defaultHttpAgent);
 
-      const headers: Record<string, string> = { accept: defaultAccept };
+      const headers: Record<string, string> = {
+        'user-agent': JENKINS_CLIENT_USER_AGENT,
+        accept: defaultAccept
+      };
       if (req.headers) {
         for (const [k, v] of Object.entries(req.headers)) {
           headers[k.toLowerCase()] = v;

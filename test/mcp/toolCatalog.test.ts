@@ -9,8 +9,8 @@ describe('toolCatalog', () => {
     expect(AT_JENKINS_PLUGIN_DISPLAY_NAME).toBe('AT Jenkins');
   });
 
-  it('declares exactly the 7 read-only jenkins_ tools', () => {
-    expect(AT_JENKINS_TOOL_CATALOG).toHaveLength(7);
+  it('declares exactly the 8 jenkins_ tools', () => {
+    expect(AT_JENKINS_TOOL_CATALOG).toHaveLength(8);
     expect(AT_JENKINS_TOOL_CATALOG.map((tool) => tool.name).sort()).toEqual([
       'jenkins_get_build',
       'jenkins_get_build_log',
@@ -18,12 +18,17 @@ describe('toolCatalog', () => {
       'jenkins_get_pipeline_script',
       'jenkins_list_builds',
       'jenkins_list_instances',
-      'jenkins_list_jobs'
+      'jenkins_list_jobs',
+      'jenkins_update_pipeline_script'
     ]);
 
     for (const tool of AT_JENKINS_TOOL_CATALOG) {
       expect(tool.name).toMatch(/^jenkins_[a-z0-9_]+$/);
-      expect(tool.risk).toBe('read');
+      if (tool.name === 'jenkins_update_pipeline_script') {
+        expect(tool.risk).toBe('write');
+      } else {
+        expect(tool.risk).toBe('read');
+      }
       expect(tool.description).toBeTruthy();
       expect(tool.inputSchema).toBeDefined();
       expect(BRIDGE_SCHEMAS_BY_TOOL_NAME[tool.name]).toBeDefined();

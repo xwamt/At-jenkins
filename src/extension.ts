@@ -13,6 +13,7 @@ import { JenkinsCertTrustStore } from './jenkins/JenkinsCertTrustStore';
 import { JenkinsClientPool } from './jenkins/JenkinsClientPool';
 import { BuildLogDocumentProvider } from './document/BuildLogDocumentProvider';
 import { JENKINS_DRAFT_SCHEME } from './document/draftUri';
+import { JenkinsEditSessionManager, resolveEditStorageUri } from './document/JenkinsEditSessionManager';
 import { JenkinsPipelineDraftFileSystemProvider } from './document/JenkinsPipelineDraftFileSystemProvider';
 import { JobSummaryDocumentProvider } from './document/JobSummaryDocumentProvider';
 import { openPipelineScriptDocument } from './document/openPipelineScriptDocument';
@@ -107,6 +108,13 @@ export function activate(context: vscode.ExtensionContext): void {
   void syncJobsViewChrome();
 
   const draftFileSystemProvider = new JenkinsPipelineDraftFileSystemProvider();
+  const editStorageUri = resolveEditStorageUri(context.globalStorageUri, vscode.workspace.workspaceFolders);
+  const editSessionManager = new JenkinsEditSessionManager({
+    storageUri: editStorageUri,
+    clientPool,
+    configManager,
+    log
+  });
   const pipelineScriptProvider = new PipelineScriptDocumentProvider(
     clientPool,
     configManager,
@@ -160,6 +168,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(pipelineScriptProvider);
   context.subscriptions.push(buildLogProvider);
   context.subscriptions.push(draftFileSystemProvider);
+  context.subscriptions.push(editSessionManager);
 
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument(async (document) => {
@@ -464,6 +473,7 @@ export function activate(context: vscode.ExtensionContext): void {
             instanceId,
             jobFullName,
             clientPool,
+            editSessionManager,
             draftProvider: draftFileSystemProvider
           });
         } catch (error) {

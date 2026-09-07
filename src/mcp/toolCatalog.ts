@@ -6,7 +6,8 @@ import {
   JENKINS_GET_PIPELINE_SCRIPT_INPUT_SCHEMA,
   JENKINS_LIST_BUILDS_INPUT_SCHEMA,
   JENKINS_LIST_INSTANCES_INPUT_SCHEMA,
-  JENKINS_LIST_JOBS_INPUT_SCHEMA
+  JENKINS_LIST_JOBS_INPUT_SCHEMA,
+  JENKINS_UPDATE_PIPELINE_SCRIPT_INPUT_SCHEMA
 } from './bridgeSchemas';
 import { AT_JENKINS_PLUGIN_DISPLAY_NAME } from './BridgeProtocol';
 
@@ -52,6 +53,15 @@ export const AT_JENKINS_TOOL_CATALOG: ToolCatalogEntry[] = [
       'Throws if the job is SCM-backed or Freestyle.',
     risk: 'read',
     inputSchema: JENKINS_GET_PIPELINE_SCRIPT_INPUT_SCHEMA
+  },
+  {
+    name: 'jenkins_update_pipeline_script',
+    title: 'Update Jenkins pipeline script',
+    description:
+      'Update the stored pipeline script (Jenkinsfile/script) for a controller-stored Pipeline job on Jenkins. ' +
+      'Fails if the instance is read-only, or if the job is SCM-backed or Freestyle.',
+    risk: 'write',
+    inputSchema: JENKINS_UPDATE_PIPELINE_SCRIPT_INPUT_SCHEMA
   },
   {
     name: 'jenkins_list_builds',

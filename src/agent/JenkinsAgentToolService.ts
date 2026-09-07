@@ -14,13 +14,15 @@ import {
   jenkinsListBuildsSchema,
   jenkinsListInstancesSchema,
   jenkinsListJobsSchema,
+  jenkinsUpdatePipelineScriptSchema,
   type JenkinsGetBuildInput,
   type JenkinsGetBuildLogInput,
   type JenkinsGetJobInput,
   type JenkinsGetPipelineScriptInput,
   type JenkinsListBuildsInput,
   type JenkinsListInstancesInput,
-  type JenkinsListJobsInput
+  type JenkinsListJobsInput,
+  type JenkinsUpdatePipelineScriptInput
 } from '../mcp/bridgeSchemas';
 import { formatError } from '../utils/errors';
 import type { AtJenkinsLog } from '../utils/logger';
@@ -30,6 +32,7 @@ export type JenkinsApiClientLike = Pick<
   | 'listJobs'
   | 'getJob'
   | 'getPipelineScript'
+  | 'updatePipelineScript'
   | 'listBuilds'
   | 'getBuild'
   | 'getBuildLog'
@@ -78,6 +81,10 @@ export class JenkinsAgentToolService {
       case 'jenkins_get_pipeline_script':
         return this.handleParsed(jenkinsGetPipelineScriptSchema, args, (input) =>
           this.getPipelineScript(input)
+        );
+      case 'jenkins_update_pipeline_script':
+        return this.handleParsed(jenkinsUpdatePipelineScriptSchema, args, (input) =>
+          this.updatePipelineScript(input)
         );
       case 'jenkins_list_builds':
         return this.handleParsed(jenkinsListBuildsSchema, args, (input) => this.listBuilds(input));
@@ -204,6 +211,25 @@ export class JenkinsAgentToolService {
     return {
       ok: true,
       result: pipeline
+    };
+  }
+
+  private async updatePipelineScript(input: JenkinsUpdatePipelineScriptInput): Promise<ToolInvokeResult> {
+    const { instance, client } = await this.requireBackgroundAccess(input.instanceId);
+    if (instance.readOnly) {
+      return {
+        ok: false,
+        code: 'UNAVAILABLE',
+        message: `Cannot update pipeline script: Jenkins instance "${instance.label}" (${input.instanceId}) is read-only.`
+      };
+    }
+    await client.updatePipelineScript(input.jobFullName, input.script);
+    return {
+      ok: true,
+      result: {
+        updated: true,
+        jobFullName: input.jobFullName
+      }
     };
   }
 

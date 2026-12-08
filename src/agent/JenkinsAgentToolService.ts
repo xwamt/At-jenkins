@@ -187,6 +187,24 @@ export class JenkinsAgentToolService {
     };
   }
 
+  /**
+   * Read-only local-config listing for Bridge `GET /health.targets` (v1 §7.4).
+   * Strictly filters `allowBackgroundAccess === true` with zero remote HTTP I/O.
+   */
+  async listAuthorizedInstancesForHealth(): Promise<
+    Array<{ id: string; label: string; baseUrl: string; readOnly: boolean }>
+  > {
+    const all = await this.configManager.listInstances();
+    return all
+      .filter((inst) => inst.allowBackgroundAccess)
+      .map((inst) => ({
+        id: inst.id,
+        label: inst.label,
+        baseUrl: inst.baseUrl,
+        readOnly: Boolean(inst.readOnly)
+      }));
+  }
+
   private async listJobs(input: JenkinsListJobsInput): Promise<ToolInvokeResult> {
     const { client } = await this.requireBackgroundAccess(input.instanceId);
     const jobs = await client.listJobs(input.folderFullName);

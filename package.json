@@ -2,7 +2,7 @@
   "name": "at-jenkins",
   "displayName": "%atJenkins.displayName%",
   "description": "%atJenkins.description%",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "local",
   "icon": "media/at-jenkins-icon.png",
   "license": "MIT",
@@ -327,7 +327,7 @@
     "package": "npm run compile && npx @vscode/vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
   },
   "dependencies": {
-    "@at-series/mcp-hub": "^0.3.4",
+    "@at-series/mcp-hub": "^0.4.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

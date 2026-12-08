@@ -88,6 +88,39 @@ describe('BridgeServer', () => {
     );
   });
 
+  it('reports authorized Jenkins instances with origin-only endpoints in /health.targets', async () => {
+    server = new BridgeServer({
+      home: tmpHome,
+      hostApp: 'cursor',
+      pluginVersion: '0.1.0',
+      toolService: {
+        ...mockToolService,
+        listAuthorizedInstancesForHealth: vi.fn(async () => [
+          {
+            id: 'ci-prod',
+            label: 'Prod Jenkins',
+            baseUrl: 'https://ci:token@jenkins.example.com:8080/view/all?foo=bar',
+            readOnly: true
+          }
+        ])
+      } as never
+    });
+    await server.start();
+
+    const res = await makeRequest('/health', { token: server.getToken() });
+    expect(res.status).toBe(200);
+    expect((res.body as { targets: unknown }).targets).toEqual([
+      {
+        id: 'ci-prod',
+        name: 'Prod Jenkins',
+        kind: 'jenkins',
+        state: 'configured',
+        endpoint: 'https://jenkins.example.com:8080',
+        meta: { readOnly: true }
+      }
+    ]);
+  });
+
   it('rejects unauthenticated requests with 401', async () => {
     server = new BridgeServer({
       home: tmpHome,

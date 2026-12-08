@@ -4,6 +4,15 @@
 
 ---
 
+## [v0.1.2] - 2026-12-08
+
+### 流水线编辑与 MCP 升级
+- **Pipeline 脚本编辑器自动同步 (`JenkinsEditSessionManager`)**：打开 Jenkins Pipeline 脚本进入本地可编辑文档后，支持保存/编辑状态跟踪与自动同步回远端 Jenkins 任务配置，同步补齐相关命令、中文 i18n 与 MCP Schema 适配。
+- **适配 `GET /health.targets`**：在 `JenkinsAgentToolService` 中新增 `listAuthorizedInstancesForHealth()`，由 `BridgeServer` 在 `GET /health` 中仅基于本地配置上报已授权 Jenkins 实例摘要（严格受 `allowBackgroundAccess` 门禁控制，零远端 I/O、不落盘），支持 Hub `at_list_targets` 一步发现目标实例。
+- **升级 `@at-series/mcp-hub` 至 `^0.4.0`**：内置最新 `hub.js`（包含 `0.3.4` IDE 断连优雅退出及 `0.4.0` 目标感知路由、多词 `at_search_tools`、僵尸注册文件清理、`0700` 权限收紧与审计脱敏加固）。
+
+---
+
 ## [v0.1.1] - 2026-08-31
 
 ### 客户端与安全
